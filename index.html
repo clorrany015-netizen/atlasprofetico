@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas Profético — Playbook Operacional</title>
+<style>
+  :root{
+    --bg:#0f1115;
+    --bg-panel:#161922;
+    --bg-panel-2:#1c202b;
+    --border:#2a2f3d;
+    --text:#e8e6dd;
+    --text-dim:#9aa0ae;
+    --text-faint:#6b7280;
+    --gold:#c9a24a;
+    --gold-soft:#e2c98a;
+    --blue:#5b7fb5;
+    --green:#5aa878;
+    --yellow:#c9a24a;
+    --red:#b5555a;
+    --purple:#8a6fae;
+    --radius:10px;
+    --shadow:0 4px 18px rgba(0,0,0,.35);
+    font-size:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Georgia","Iowan Old Style",serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{
+    font-family:"Trajan Pro","Cinzel","Georgia",serif;
+    letter-spacing:.02em;
+    color:var(--gold-soft);
+    font-weight:600;
+  }
+  a{color:var(--gold-soft);}
+  code, .mono{font-family:"SFMono-Regular",Consolas,monospace;}
+
+  /* Layout */
+  .app{display:flex;min-height:100vh;}
+
+  /* Sidebar */
+  .sidebar{
+    width:270px;
+    flex-shrink:0;
+    background:var(--bg-panel);
+    border-right:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+    position:sticky;
+    top:0;
+    height:100vh;
+    overflow-y:auto;
+  }
+  .brand{
+    padding:22px 20px 14px 20px;
+    border-bottom:1px solid var(--border);
+  }
+  .brand h1{
+    font-size:1.35rem;
+    margin:0 0 2px 0;
+  }
+  .brand .sub{
+    color:var(--text-dim);
+    font-size:.8rem;
+    font-family:"Trajan Pro","Cinzel","Georgia",serif;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+  .brand .ver{
+    margin-top:8px;
+    display:inline-block;
+    font-size:.7rem;
+    color:var(--gold);
+    border:1px solid var(--gold);
+    border-radius:999px;
+    padding:2px 10px;
+    font-family:"SFMono-Regular",Consolas,monospace;
+  }
+  .search-box{
+    padding:14px 16px;
+    border-bottom:1px solid var(--border);
+  }
+  .search-box input{
+    width:100%;
+    background:var(--bg-panel-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:9px 12px;
+    border-radius:8px;
+    font-family:inherit;
+    font-size:.85rem;
+  }
+  .search-box input::placeholder{color:var(--text-faint);}
+  #searchResults{
+    padding:0 16px 10px 16px;
+    font-size:.75rem;
+    color:var(--text-dim);
+    display:none;
+  }
+  #searchResults.show{display:block;}
+  #searchResults div{
+    padding:6px 8px;
+    border-radius:6px;
+    cursor:pointer;
+    margin-bottom:3px;
+  }
+  #searchResults div:hover{background:var(--bg-panel-2);}
+  #searchResults mark{background:var(--gold);color:#20232c;border-radius:2px;padding:0 2px;}
+
+  nav.menu{
+    padding:8px 10px 20px 10px;
+    flex:1;
+  }
+  nav.menu button{
+    display:block;
+    width:100%;
+    text-align:left;
+    background:transparent;
+    border:none;
+    color:var(--text-dim);
+    padding:9px 12px;
+    border-radius:8px;
+    font-family:"Georgia",serif;
+    font-size:.88rem;
+    cursor:pointer;
+    margin-bottom:2px;
+    transition:background .12s, color .12s;
+  }
+  nav.menu button:hover{background:var(--bg-panel-2);color:var(--text);}
+  nav.menu button.active{
+    background:linear-gradient(90deg, rgba(201,162,74,.18), transparent);
+    color:var(--gold-soft);
+    border-left:2px solid var(--gold);
+    padding-left:10px;
+  }
+  nav.menu .num{
+    display:inline-block;
+    width:20px;
+    color:var(--text-faint);
+    font-size:.75rem;
+    font-family:"SFMono-Regular",Consolas,monospace;
+  }
+
+  /* Mobile menu toggle */
+  .menu-toggle{
+    display:none;
+    position:fixed;
+    top:14px;
+    left:14px;
+    z-index:60;
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    color:var(--gold-soft);
+    width:42px;height:42px;
+    border-radius:8px;
+    font-size:1.2rem;
+    cursor:pointer;
+  }
+
+  /* Main content */
+  .main{
+    flex:1;
+    padding:36px 44px 80px 44px;
+    max-width:980px;
+  }
+  .section{display:none;}
+  .section.active{display:block;animation:fadein .18s ease;}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  .section h2.title{
+    font-size:1.7rem;
+    border-bottom:1px solid var(--border);
+    padding-bottom:12px;
+    margin-bottom:22px;
+  }
+  .section h3{font-size:1.15rem;margin-top:28px;}
+  .section p{color:var(--text);}
+  .lede{color:var(--text-dim);font-style:italic;margin-bottom:20px;}
+
+  /* Badges */
+  .badge{
+    display:inline-block;
+    font-family:"SFMono-Regular",Consolas,monospace;
+    font-size:.68rem;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    padding:2px 9px;
+    border-radius:999px;
+    border:1px solid transparent;
+    margin:0 4px 4px 0;
+    white-space:nowrap;
+  }
+  .badge-decisao{background:rgba(90,168,120,.15);color:var(--green);border-color:rgba(90,168,120,.4);}
+  .badge-evidencia{background:rgba(91,127,181,.15);color:var(--blue);border-color:rgba(91,127,181,.4);}
+  .badge-hipotese{background:rgba(201,162,74,.15);color:var(--gold-soft);border-color:rgba(201,162,74,.4);}
+  .badge-recomendacao{background:rgba(138,111,174,.15);color:var(--purple);border-color:rgba(138,111,174,.4);}
+  .badge-adefinir{background:rgba(154,160,174,.15);color:var(--text-dim);border-color:rgba(154,160,174,.4);}
+  .badge-inconsistencia{background:rgba(181,85,90,.15);color:var(--red);border-color:rgba(181,85,90,.4);}
+
+  .legend{
+    display:flex;flex-wrap:wrap;gap:6px;
+    padding:12px 14px;
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    margin-bottom:22px;
+    font-size:.8rem;
+  }
+
+  /* Cards / boxes */
+  .box{
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px 18px;
+    margin-bottom:16px;
+  }
+  .box-gold{border-left:3px solid var(--gold);}
+  .box-green{border-left:3px solid var(--green);}
+  .box-blue{border-left:3px solid var(--blue);}
+  .box-red{border-left:3px solid var(--red);}
+
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  @media(max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr;}}
+
+  /* Tables */
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin:14px 0 20px 0;
+    font-size:.86rem;
+    background:var(--bg-panel);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  table, th, td{border:1px solid var(--border);}
+  th{
+    background:var(--bg-panel-2);
+    color:var(--gold-soft);
+    text-align:left;
+    padding:9px 12px;
+    font-family:"Trajan Pro","Cinzel","Georgia",serif;
+    font-weight:600;
+    font-size:.78rem;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+  }
+  td{padding:9px 12px;vertical-align:top;color:var(--text);}
+  .table-wrap{overflow-x:auto;}
+
+  /* Checklists */
+  .checklist{list-style:none;padding:0;margin:10px 0 20px 0;}
+  .checklist li{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:7px 4px;
+    border-bottom:1px dashed var(--border);
+    font-size:.92rem;
+  }
+  .checklist li input[type=checkbox]{
+    margin-top:3px;
+    width:16px;height:16px;
+    accent-color:var(--gold);
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .checklist li.checked label{color:var(--text-faint);text-decoration:line-through;}
+
+  .progress-wrap{
+    display:flex;align-items:center;gap:10px;
+    margin:8px 0 6px 0;
+  }
+  .progress-bar{
+    flex:1;height:8px;background:var(--bg-panel-2);
+    border-radius:99px;overflow:hidden;border:1px solid var(--border);
+  }
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-soft));width:0%;transition:width .2s;}
+  .progress-pct{font-family:"SFMono-Regular",Consolas,monospace;color:var(--gold-soft);font-size:.8rem;min-width:38px;text-align:right;}
+
+  /* Collapsible */
+  details.collapse{
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    margin-bottom:12px;
+    padding:0;
+  }
+  details.collapse summary{
+    cursor:pointer;
+    padding:12px 16px;
+    font-family:"Trajan Pro","Cinzel","Georgia",serif;
+    color:var(--gold-soft);
+    list-style:none;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  details.collapse summary::-webkit-details-marker{display:none;}
+  details.collapse summary:after{content:"+";font-size:1.2rem;color:var(--text-faint);}
+  details.collapse[open] summary:after{content:"–";}
+  details.collapse .inner{padding:0 16px 16px 16px;}
+
+  /* Buttons */
+  .btn{
+    background:var(--bg-panel-2);
+    border:1px solid var(--gold);
+    color:var(--gold-soft);
+    padding:8px 16px;
+    border-radius:8px;
+    cursor:pointer;
+    font-family:"Georgia",serif;
+    font-size:.85rem;
+    margin-right:8px;
+    margin-bottom:8px;
+  }
+  .btn:hover{background:rgba(201,162,74,.12);}
+  .btn-danger{border-color:var(--red);color:#e39397;}
+  .btn-small{padding:4px 10px;font-size:.75rem;}
+
+  input[type=text], input[type=file], select, textarea{
+    background:var(--bg-panel-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:7px 10px;
+    border-radius:6px;
+    font-family:inherit;
+    font-size:.85rem;
+  }
+  textarea{width:100%;resize:vertical;}
+
+  /* Dashboard cards */
+  .dash-card{
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    border-left:3px solid var(--gold);
+    border-radius:var(--radius);
+    padding:16px;
+    text-align:center;
+  }
+  .dash-card .num{font-size:2rem;color:var(--gold-soft);font-family:"Trajan Pro","Cinzel",serif;}
+  .dash-card .label{color:var(--text-dim);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;margin-top:4px;}
+
+  .filters-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+
+  .quick-list{counter-reset:qc;list-style:none;padding:0;}
+  .quick-list li{
+    counter-increment:qc;
+    padding:10px 12px 10px 40px;
+    position:relative;
+    border-bottom:1px solid var(--border);
+    font-size:1rem;
+  }
+  .quick-list li:before{
+    content:counter(qc);
+    position:absolute;left:8px;top:9px;
+    color:var(--gold);
+    font-family:"Trajan Pro","Cinzel",serif;
+    font-weight:600;
+  }
+
+  .idea-form, .test-form{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;
+    background:var(--bg-panel);border:1px solid var(--border);
+    padding:16px;border-radius:var(--radius);margin-bottom:16px;
+  }
+  .idea-form .full, .test-form .full{grid-column:1/-1;}
+  @media(max-width:700px){.idea-form,.test-form{grid-template-columns:1fr;}}
+
+  .row-actions button{margin-right:4px;}
+
+  footer.credit{
+    margin-top:60px;color:var(--text-faint);font-size:.75rem;
+    border-top:1px solid var(--border);padding-top:14px;
+  }
+
+  @media(max-width:880px){
+    .sidebar{
+      position:fixed;left:0;top:0;height:100vh;z-index:50;
+      transform:translateX(-100%);
+      transition:transform .2s ease;
+      box-shadow:var(--shadow);
+    }
+    .sidebar.open{transform:translateX(0);}
+    .menu-toggle{display:block;}
+    .main{padding:70px 18px 60px 18px;}
+    .overlay{
+      display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;
+    }
+    .overlay.show{display:block;}
+  }
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">☰</button>
+<div class="overlay" id="overlay"></div>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <h1>Atlas Profético</h1>
+      <div class="sub">Playbook Operacional</div>
+      <span class="ver">Versão 1.0</span>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Pesquisar no Playbook...">
+      <div id="searchResults"></div>
+    </div>
+    <nav class="menu" id="menu">
+      <button data-target="norte"><span class="num">01</span>Norte</button>
+      <button data-target="sabemos"><span class="num">02</span>O que sabemos</button>
+      <button data-target="filtro"><span class="num">03</span>Filtro de ideias</button>
+      <button data-target="pilares"><span class="num">04</span>Pilares</button>
+      <button data-target="matriz"><span class="num">05</span>Personagem × Tema</button>
+      <button data-target="phd"><span class="num">06</span>PHD</button>
+      <button data-target="promessas"><span class="num">07</span>Promessas</button>
+      <button data-target="titulos"><span class="num">08</span>Títulos</button>
+      <button data-target="thumbnails"><span class="num">09</span>Thumbnails</button>
+      <button data-target="estrutura"><span class="num">10</span>Estrutura</button>
+      <button data-target="sop"><span class="num">11</span>SOP</button>
+      <button data-target="preproducao"><span class="num">12</span>Pré-produção</button>
+      <button data-target="prepublicacao"><span class="num">13</span>Pré-publicação</button>
+      <button data-target="testes"><span class="num">14</span>Testes</button>
+      <button data-target="analise"><span class="num">15</span>Análise</button>
+      <button data-target="banco"><span class="num">16</span>Banco de ideias</button>
+      <button data-target="mercado"><span class="num">17</span>Intel. de mercado</button>
+      <button data-target="naofazer"><span class="num">18</span>O que não fazer</button>
+      <button data-target="aberto"><span class="num">19</span>Decisões em aberto</button>
+      <button data-target="rotina"><span class="num">20</span>Rotina</button>
+      <button data-target="dashboard"><span class="num">21</span>Dashboard</button>
+      <button data-target="consulta"><span class="num">22</span>Consulta rápida</button>
+    </nav>
+  </aside>
+
+  <main class="main">
+
+    <!-- 1. NORTE -->
+    <section class="section" id="sec-norte">
+      <h2 class="title">Norte Operacional</h2>
+      <div class="legend" id="legendTop"></div>
+      <div class="table-wrap">
+      <table>
+        <tr><th>Elemento</th><th>Definição</th><th>Status</th></tr>
+        <tr><td>Público</td><td>Pessoas que buscam fortalecer a fé por meio de histórias bíblicas, canções e mensagens de esperança.</td><td><span class="badge badge-hipotese">Hipótese</span></td></tr>
+        <tr><td>Problema</td><td>A pessoa está enfrentando uma luta, uma espera, uma dificuldade ou busca fortalecimento espiritual.</td><td><span class="badge badge-hipotese">Hipótese</span></td></tr>
+        <tr><td>Resultado</td><td>A pessoa termina o vídeo com mais fé, esperança, força ou conexão com Deus do que tinha ao começar.</td><td><span class="badge badge-recomendacao">Recomendação</span></td></tr>
+        <tr><td>PHD</td><td>Problema → História → Desfecho.</td><td><span class="badge badge-recomendacao">Recomendação</span></td></tr>
+        <tr><td>Nanonicho</td><td>Histórias e experiências bíblicas transformadas em narrativas, canções e orações para fortalecer pessoas em momentos de luta.</td><td><span class="badge badge-hipotese">Hipótese</span></td></tr>
+        <tr><td>Promessa</td><td>"Histórias que inspiram. Canções que fortalecem. Orações que aproximam."</td><td><span class="badge badge-recomendacao">Recomendação</span></td></tr>
+        <tr><td>Posicionamento</td><td>"O Atlas Profético transforma histórias e mensagens bíblicas em experiências para fortalecer a fé nos momentos de batalha."</td><td><span class="badge badge-recomendacao">Recomendação</span></td></tr>
+        <tr><td>Pilares</td><td>🎧 Audiolivro/História · 🎵 Canção/Cântico · 🙏 Oração.</td><td><span class="badge badge-recomendacao">Recomendação</span> <span class="badge badge-adefinir">A definir (Oração)</span></td></tr>
+        <tr><td>Personagens prioritários</td><td>Moisés, Débora, Davi, Gideão.</td><td><span class="badge badge-evidencia">Evidência</span></td></tr>
+        <tr><td>Personagens para teste</td><td>Débora (funciona no Atlas?), Moisés (melhor formato?).</td><td><span class="badge badge-adefinir">A definir</span></td></tr>
+        <tr><td>Temas prioritários</td><td>Batalha, vitória, esperança, libertação, recomeço, fé diante do impossível.</td><td><span class="badge badge-evidencia">Evidência</span></td></tr>
+      </table>
+      </div>
+      <div class="box box-gold">
+        <h3 style="margin-top:0;">Regra de Ouro do Atlas</h3>
+        <p>Toda ideia precisa nascer de um Problema humano real, atravessar uma História bíblica que o espelhe, e entregar um Desfecho de fé — nunca o contrário.</p>
+      </div>
+    </section>
+
+    <!-- 2. O QUE SABEMOS -->
+    <section class="section" id="sec-sabemos">
+      <h2 class="title">O que sabemos × O que ainda estamos descobrindo</h2>
+      <h3>O que está definido</h3>
+      <ul>
+        <li><span class="badge badge-evidencia">Evidência</span> Débora, Davi, Gideão e Moisés têm recorrência nos canais analisados, associados a força, batalha e fé.</li>
+        <li><span class="badge badge-evidencia">Evidência</span> O padrão Personagem + Conflito + Transformação aparece nos títulos de maior interesse observados.</li>
+        <li><span class="badge badge-evidencia">Evidência</span> Débora aparece em conteúdos musicais de Elyah Adonai e Foco Força e Fé; Giovani Santos está associado ao Cântico de Moisés.</li>
+        <li><span class="badge badge-decisao">Decisão aprovada</span> Três pilares: Canção, Audiolivro e Oração.</li>
+        <li><span class="badge badge-decisao">Decisão aprovada</span> Não copiar literalmente músicas, letras, títulos quase idênticos ou identidade visual dos canais de referência.</li>
+        <li><span class="badge badge-decisao">Decisão aprovada</span> Primeiro teste recomendado: Cântico de Moisés.</li>
+      </ul>
+      <h3>O que ainda precisa ser testado</h3>
+      <ul>
+        <li><span class="badge badge-adefinir">A definir</span> Qual pilar é o mais forte no Atlas: Canção, Audiolivro ou Oração?</li>
+        <li><span class="badge badge-adefinir">A definir</span> O que atrai mais: o personagem ou o problema?</li>
+        <li><span class="badge badge-adefinir">A definir</span> Débora realmente funciona para o público do Atlas?</li>
+        <li><span class="badge badge-adefinir">A definir</span> Moisés funciona melhor como Cântico, Audiolivro ou Oração/Mensagem?</li>
+        <li><span class="badge badge-hipotese">Hipótese</span> Oração deve continuar como pilar principal — sem evidência comparativa suficiente.</li>
+        <li><span class="badge badge-adefinir">A definir</span> O público está bem definido (idade, perfil, necessidade emocional)?</li>
+        <li><span class="badge badge-adefinir">A definir</span> O nanonicho representa de fato o Atlas desejado?</li>
+      </ul>
+    </section>
+
+    <!-- 3. FILTRO -->
+    <section class="section" id="sec-filtro">
+      <h2 class="title">Filtro de Ideias — "Essa ideia merece virar vídeo?"</h2>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="prog-filtro"></div></div>
+        <div class="progress-pct" id="pct-filtro">0%</div>
+      </div>
+      <ul class="checklist" data-checklist="filtro">
+        <li><input type="checkbox"><label>Está alinhada ao público?</label></li>
+        <li><input type="checkbox"><label>Aborda um problema relevante (luta, espera, medo, dificuldade)?</label></li>
+        <li><input type="checkbox"><label>Está alinhada ao posicionamento?</label></li>
+        <li><input type="checkbox"><label>Pertence a um dos três pilares?</label></li>
+        <li><input type="checkbox"><label>Possui personagem/tema adequado?</label></li>
+        <li><input type="checkbox"><label>Possui promessa clara?</label></li>
+        <li><input type="checkbox"><label>Pode ser estruturada pelo PHD?</label></li>
+        <li><input type="checkbox"><label>Possui uma hipótese clara e registrável?</label></li>
+        <li><input type="checkbox"><label>É original (não copia canal de referência)?</label></li>
+        <li><input type="checkbox"><label>Está dentro do universo do Atlas?</label></li>
+      </ul>
+      <div class="table-wrap">
+      <table>
+        <tr><th>Decisão</th><th>Quando usar</th></tr>
+        <tr><td>🟢 Aprovar</td><td>Todos os itens marcados; hipótese clara; pilar e personagem definidos.</td></tr>
+        <tr><td>🟡 Testar</td><td>Alinhada ao público e ao pilar, mas contém variável ainda não testada.</td></tr>
+        <tr><td>🔵 Revisar</td><td>Faltam elementos (promessa fraca, PHD incompleto, título genérico).</td></tr>
+        <tr><td>🔴 Descartar</td><td>Foge ao posicionamento, é genérica demais, copia referência ou não pertence a um pilar.</td></tr>
+      </table>
+      </div>
+    </section>
+
+    <!-- 4. PILARES -->
+    <section class="section" id="sec-pilares">
+      <h2 class="title">Escolha do Pilar</h2>
+      <div class="box box-gold">
+        <h3 style="margin-top:0;">🎧 Audiolivro / História Bíblica</h3>
+        <p><b>Objetivo:</b> profundidade e narrativa. <span class="badge badge-decisao">Decisão aprovada</span></p>
+        <p><b>Quando usar:</b> quando a história tem desenvolvimento suficiente para conflito + transformação completos.</p>
+        <p><b>Estrutura:</b> personagem + conflito + transformação. <span class="badge badge-evidencia">Evidência</span></p>
+        <p><b>Tipo de promessa:</b> jornada completa do personagem.</p>
+        <p><b>Emoção:</b> identificação profunda, imersão.</p>
+        <p><b>Exemplos:</b> Moisés diante do impossível; Débora diante da batalha; Davi diante do gigante; José diante da injustiça.</p>
+        <p><b>Ainda precisa ser testado:</b> <span class="badge badge-adefinir">A definir</span> se é o pilar mais forte do Atlas.</p>
+      </div>
+      <div class="box box-blue">
+        <h3 style="margin-top:0;">🎵 Canção / Cântico</h3>
+        <p><b>Objetivo:</b> emoção e conexão. <span class="badge badge-decisao">Decisão aprovada</span></p>
+        <p><b>Quando usar:</b> quando existe cena bíblica de forte carga emocional passível de ser musicada.</p>
+        <p><b>Estrutura:</b> Bíblia + emoção + mensagem central. <span class="badge badge-evidencia">Evidência</span></p>
+        <p><b>Tipo de promessa:</b> momento específico (vitória, libertação).</p>
+        <p><b>Emoção:</b> catarse, celebração, fortalecimento.</p>
+        <p><b>Exemplos:</b> Débora (Elyah Adonai, Foco Força e Fé); Cântico de Moisés (Giovani Santos).</p>
+        <p><b>Ainda precisa ser testado:</b> <span class="badge badge-adefinir">A definir</span> se Moisés funciona pelo personagem ou pelo formato canção.</p>
+      </div>
+      <div class="box box-red">
+        <h3 style="margin-top:0;">🙏 Oração</h3>
+        <p><b>Objetivo:</b> aplicação pessoal. <span class="badge badge-decisao">Decisão aprovada</span></p>
+        <p><b>Quando usar:</b> quando a ideia parte de uma situação específica do espectador.</p>
+        <p><b>Estrutura:</b> situação específica + conversa com Deus + esperança. <span class="badge badge-recomendacao">Recomendação</span></p>
+        <p><b>Tipo de promessa:</b> alívio, proximidade, direção.</p>
+        <p><b>Emoção:</b> intimidade, consolo.</p>
+        <p><b>Exemplos:</b> esperar; enfrentar uma batalha; sentir-se cansado; precisar recomeçar.</p>
+        <p><b>Ainda precisa ser testado:</b> <span class="badge badge-hipotese">Hipótese</span> pilar ainda não comprovado como equivalente aos outros dois.</p>
+        <p><span class="badge badge-inconsistencia">Inconsistência a revisar</span> O mapa lista Oração como pilar formal, mas reconhece que não há base comparativa de dados — tratar como pilar em validação.</p>
+      </div>
+    </section>
+
+    <!-- 5. MATRIZ -->
+    <section class="section" id="sec-matriz">
+      <h2 class="title">Personagem × Tema × Pilar</h2>
+      <div class="filters-row">
+        <select id="filtroPersonagem"><option value="">Todos os personagens</option></select>
+        <select id="filtroTema"><option value="">Todos os temas</option></select>
+        <select id="filtroPilar"><option value="">Todos os pilares</option></select>
+        <select id="filtroStatusMatriz"><option value="">Todos os status</option></select>
+        <select id="filtroPrioridadeMatriz"><option value="">Todas as prioridades</option></select>
+      </div>
+      <div class="table-wrap">
+      <table id="tabelaMatriz">
+        <tr><th>Personagem</th><th>Tema</th><th>Pilar</th><th>Hipótese</th><th>Prioridade</th><th>Status</th></tr>
+      </table>
+      </div>
+    </section>
+
+    <!-- 6. PHD -->
+    <section class="section" id="sec-phd">
+      <h2 class="title">Método PHD — Problema, História, Desfecho</h2>
+      <div class="grid-3">
+        <div class="box">
+          <h3 style="margin-top:0;">Problema</h3>
+          <p>Buscar uma situação humana universal e reconhecível: batalha, medo, espera, deserto, injustiça, perda, cansaço.</p>
+          <span class="badge badge-decisao">Decisão aprovada</span>
+        </div>
+        <div class="box">
+          <h3 style="margin-top:0;">História</h3>
+          <p>Selecionar narrativa bíblica que espelhe diretamente esse problema (Moisés, Débora, Davi, Gideão, José).</p>
+          <span class="badge badge-decisao">Decisão aprovada</span>
+        </div>
+        <div class="box">
+          <h3 style="margin-top:0;">Desfecho</h3>
+          <p>Conectar o problema à mensagem final de fé, esperança, vitória, perseverança, libertação ou recomeço — sem prometer milagres.</p>
+          <span class="badge badge-decisao">Decisão aprovada</span>
+        </div>
+      </div>
+      <div class="box box-gold">
+        <p><b>Exemplo do mapa:</b> Problema: não existe saída. → História: Moisés diante do mar. → Desfecho: quando não existe caminho visível, a história ainda pode mudar. <span class="badge badge-recomendacao">Recomendação</span></p>
+      </div>
+      <h3>Adaptação por pilar <span class="badge badge-recomendacao">Recomendação</span></h3>
+      <div class="table-wrap">
+      <table>
+        <tr><th>Pilar</th><th>Como aplicar o PHD</th></tr>
+        <tr><td>🎧 Audiolivro</td><td>Arco completo: abertura no problema, desenvolvimento da história, desfecho explícito na virada emocional.</td></tr>
+        <tr><td>🎵 Canção</td><td>PHD condensado: problema sugerido na tensão musical, história na letra, desfecho no refrão/clímax.</td></tr>
+        <tr><td>🙏 Oração</td><td>PHD pessoal: problema nomeado na fala inicial, história como referência breve, desfecho como súplica/certeza final.</td></tr>
+      </table>
+      </div>
+    </section>
+
+    <!-- 7. PROMESSAS -->
+    <section class="section" id="sec-promessas">
+      <h2 class="title">Sistema de Promessas</h2>
+      <div class="box box-gold">
+        <p><b>Fórmula:</b> [Elemento de fé/transformação] + [momento de dificuldade] → [resultado emocional/espiritual]</p>
+        <p><b>Exemplo do mapa:</b> "Transformar histórias, canções e orações bíblicas em experiências que fortalecem a fé nos momentos mais difíceis." <span class="badge badge-recomendacao">Recomendação</span></p>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="prog-promessas"></div></div>
+        <div class="progress-pct" id="pct-promessas">0%</div>
+      </div>
+      <ul class="checklist" data-checklist="promessas">
+        <li><input type="checkbox"><label>Promessa clara</label></li>
+        <li><input type="checkbox"><label>Problema identificável</label></li>
+        <li><input type="checkbox"><label>Tensão presente</label></li>
+        <li><input type="checkbox"><label>Transformação explícita</label></li>
+        <li><input type="checkbox"><label>Alinhamento ao público</label></li>
+        <li><input type="checkbox"><label>Alinhamento ao pilar</label></li>
+        <li><input type="checkbox"><label>Originalidade</label></li>
+        <li><input type="checkbox"><label>Entrega compatível com a promessa</label></li>
+      </ul>
+    </section>
+
+    <!-- 8. TITULOS -->
+    <section class="section" id="sec-titulos">
+      <h2 class="title">Sistema de Títulos</h2>
+      <p class="lede">Procedimento: Ideia → Promessa → Título → Revisão</p>
+      <div class="table-wrap">
+      <table>
+        <tr><th>Padrão</th><th>Exemplo do mapa</th></tr>
+        <tr><td>A. Personagem + grande conflito</td><td>"Débora — A Mulher Que Deus Levantou Para Uma Grande Batalha"</td></tr>
+        <tr><td>B. Problema + promessa</td><td>"Quando Não Existe Caminho, Deus Ainda Pode Abrir Um"</td></tr>
+        <tr><td>C. Personagem + transformação</td><td>"José — Da Injustiça ao Propósito"</td></tr>
+      </table>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="prog-titulos"></div></div>
+        <div class="progress-pct" id="pct-titulos">0%</div>
+      </div>
+      <ul class="checklist" data-checklist="titulos">
+        <li><input type="checkbox"><label>O título usa um dos três padrões (A, B ou C)?</label></li>
+        <li><input type="checkbox"><label>Comunica personagem OU problema com clareza?</label></li>
+        <li><input type="checkbox"><label>Evita ser genérico?</label></li>
+        <li><input type="checkbox"><label>Não copia título de canal de referência?</label></li>
+        <li><input type="checkbox"><label>Reflete a promessa do vídeo?</label></li>
+      </ul>
+      <div class="box box-red">
+        <b>Erros a evitar:</b>
+        <ul>
+          <li>❌ Títulos genéricos ("Música Gospel Linda", "História Bíblica Para Ouvir", "Oração Poderosa")</li>
+          <li>❌ Cópia literal de títulos de canais de referência</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 9. THUMBNAILS -->
+    <section class="section" id="sec-thumbnails">
+      <h2 class="title">Sistema de Thumbnails</h2>
+      <p class="lede">O mapa não define princípios visuais específicos — identidade visual definitiva <span class="badge badge-adefinir">A definir</span>.</p>
+      <div class="box">
+        <p><span class="badge badge-decisao">Decisão aprovada</span> Não copiar identidade visual dos canais estudados.</p>
+        <p><span class="badge badge-recomendacao">Recomendação</span> A thumbnail deve refletir o mesmo elemento central do título (personagem ou problema+promessa).</p>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="prog-thumb"></div></div>
+        <div class="progress-pct" id="pct-thumb">0%</div>
+      </div>
+      <ul class="checklist" data-checklist="thumb">
+        <li><input type="checkbox"><label>A thumbnail não copia identidade visual de canal de referência?</label></li>
+        <li><input type="checkbox"><label>A thumbnail reforça o mesmo elemento central do título?</label></li>
+        <li><input type="checkbox"><label>É reconhecível e coerente com o posicionamento do Atlas?</label></li>
+      </ul>
+      <div class="box box-red">
+        <b>Erros a evitar:</b>
+        <ul>
+          <li>❌ Copiar layout, fontes ou estilo visual de canais de referência.</li>
+          <li>❌ Criar identidade visual "definitiva" sem validar por testes. <span class="badge badge-adefinir">A definir</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 10. ESTRUTURA -->
+    <section class="section" id="sec-estrutura">
+      <h2 class="title">Estrutura dos Vídeos</h2>
+      <p class="lede">Subdivisão em abertura/desenvolvimento/clímax/desfecho/encerramento é <span class="badge badge-recomendacao">Recomendação</span> operacional; o mapa define claramente apenas a estrutura geral de cada pilar.</p>
+      <div class="grid-3">
+        <div class="box box-gold">
+          <h3 style="margin-top:0;">🎧 Audiolivro</h3>
+          <p><b>Abertura:</b> problema humano universal</p>
+          <p><b>Desenvolvimento:</b> contextualização da história</p>
+          <p><b>Clímax:</b> momento de maior tensão</p>
+          <p><b>Desfecho:</b> transformação <span class="badge badge-decisao">Decisão aprovada</span></p>
+          <p><b>Encerramento:</b> conexão com a vida do espectador</p>
+        </div>
+        <div class="box box-blue">
+          <h3 style="margin-top:0;">🎵 Canção</h3>
+          <p><b>Abertura:</b> introdução musical/tema</p>
+          <p><b>Desenvolvimento:</b> narrativa da letra</p>
+          <p><b>Clímax:</b> refrão/pico emocional</p>
+          <p><b>Desfecho:</b> mensagem central de fé <span class="badge badge-decisao">Decisão aprovada</span></p>
+          <p><b>Encerramento:</b> repetição/reforço da mensagem</p>
+        </div>
+        <div class="box box-red">
+          <h3 style="margin-top:0;">🙏 Oração</h3>
+          <p><b>Abertura:</b> nomear a situação <span class="badge badge-decisao">Decisão aprovada</span></p>
+          <p><b>Desenvolvimento:</b> conversa com Deus <span class="badge badge-decisao">Decisão aprovada</span></p>
+          <p><b>Clímax:</b> ponto de entrega/confiança</p>
+          <p><b>Desfecho:</b> esperança <span class="badge badge-decisao">Decisão aprovada</span></p>
+          <p><b>Encerramento:</b> <span class="badge badge-adefinir">A definir</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. SOP -->
+    <section class="section" id="sec-sop">
+      <h2 class="title">SOP de Produção</h2>
+      <p class="lede">Ideia → Filtro → Hipótese → Pilar → Personagem/Tema → Promessa → Título → Estrutura → Roteiro/Letra/Oração → Thumbnail → Revisão → Publicação → Análise → Próximo teste</p>
+      <div class="table-wrap">
+      <table>
+        <tr><th>Etapa</th><th>Objetivo</th><th>O que fazer</th><th>Pergunta de controle</th><th>Resultado esperado</th><th>Condição para avançar</th></tr>
+        <tr><td>1. Ideia</td><td>Captar ideia bruta</td><td>Registrar no Banco de Ideias</td><td>Nasce de um problema real?</td><td>Ideia registrada</td><td>Passar pelo Filtro</td></tr>
+        <tr><td>2. Filtro</td><td>Validar a ideia</td><td>Aplicar checklist (Parte 3)</td><td>Itens principais atendidos?</td><td>🟢/🟡/🔵/🔴</td><td>Ser 🟢 ou 🟡</td></tr>
+        <tr><td>3. Hipótese</td><td>Tornar testável</td><td>Escrever hipótese</td><td>O que queremos descobrir?</td><td>Hipótese registrada</td><td>Hipótese clara e única</td></tr>
+        <tr><td>4. Pilar</td><td>Escolher formato</td><td>Consultar Parte 4</td><td>O pilar combina com a ideia?</td><td>Pilar definido</td><td>Pilar escolhido</td></tr>
+        <tr><td>5. Personagem/Tema</td><td>Definir conteúdo central</td><td>Consultar matriz (Parte 5)</td><td>Está no mapa aprovado?</td><td>Célula preenchida</td><td>Personagem/tema aprovado</td></tr>
+        <tr><td>6. Promessa</td><td>Definir a entrega</td><td>Aplicar fórmula (Parte 7)</td><td>Compatível com o desfecho?</td><td>Promessa escrita</td><td>Checklist completo</td></tr>
+        <tr><td>7. Título</td><td>Nomear o vídeo</td><td>Aplicar padrão A/B/C</td><td>Segue padrão aprovado?</td><td>Título definido</td><td>Checklist completo</td></tr>
+        <tr><td>8. Estrutura</td><td>Planejar roteiro</td><td>Consultar Parte 10</td><td>Corresponde ao pilar?</td><td>Esqueleto do roteiro</td><td>Estrutura aprovada</td></tr>
+        <tr><td>9. Roteiro/Letra/Oração</td><td>Produzir conteúdo</td><td>Escrever com base no PHD</td><td>PHD completo?</td><td>Conteúdo pronto</td><td>Revisão de conteúdo</td></tr>
+        <tr><td>10. Thumbnail</td><td>Criar visual</td><td>Aplicar checklist (Parte 9)</td><td>Reflete o título sem copiar?</td><td>Thumbnail pronta</td><td>Checklist completo</td></tr>
+        <tr><td>11. Revisão</td><td>Checar antes de publicar</td><td>Aplicar checklist (Parte 13)</td><td>Todos os itens aprovados?</td><td>Vídeo aprovado</td><td>100% da checklist</td></tr>
+        <tr><td>12. Publicação</td><td>Lançar o vídeo</td><td>Publicar</td><td>Está completo e revisado?</td><td>Vídeo no ar</td><td>Publicado</td></tr>
+        <tr><td>13. Análise</td><td>Avaliar resultado</td><td>Preencher tabela (Parte 16)</td><td>O que os dados mostram?</td><td>Aprendizado registrado</td><td>Aprendizado documentado</td></tr>
+        <tr><td>14. Próximo teste</td><td>Decidir próxima ação</td><td>Consultar Partes 14 e 20</td><td>O que falta descobrir?</td><td>Próximo teste definido</td><td>Novo ciclo iniciado</td></tr>
+      </table>
+      </div>
+    </section>
+
+    <!-- 12. PRE-PRODUCAO -->
+    <section class="section" id="sec-preproducao">
+      <h2 class="title">Checklist Pré-Produção</h2>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="prog-preprod"></div></div>
+        <div class="progress-pct" id="pct-preprod">0%</div>
+      </div>
+      <ul class="checklist" data-checklist="preprod">
+        <li><input type="checkbox"><label>Ideia passou pelo Filtro?</label></li>
+        <li><input type="checkbox"><label>Hipótese está escrita e clara?</label></li>
+        <li><input type="checkbox"><label>Pilar foi escolhido?</label></li>
+        <li><input type="checkbox"><label>Personagem/tema está na matriz aprovada?</label></li>
+        <li><input type="checkbox"><label>Promessa foi definida?</label></li>
+        <li><input type="checkbox"><label>PHD está montado?</label></li>
+        <li><input type="checkbox"><label>Título segue um dos padrões A/B/C?</label></li>
+        <li><input type="checkbox"><label>Estrutura do pilar foi consultada?</label></li>
+        <li><input type="checkbox"><label>O conteúdo é original?</label></li>
+        <li><input type="checkbox"><label>O conteúdo está dentro do posicionamento do Atlas?</label></li>
+        <li><input type="checkbox"><label>O tema está alinhado ao público-alvo?</label></li>
+        <li><input type="checkbox"><label>Não é conteúdo aleatório/desconectado?</label></li>
+      </ul>
+    </section>
+
+    <!-- 13. PRE-PUBLICACAO -->
+    <section class="section" id="sec-prepublicacao">
+      <h2 class="title">Checklist Pré-Publicação</h2>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="prog-prepub"></div></div>
+        <div class="progress-pct" id="pct-prepub">0%</div>
+      </div>
+      <h3>Conteúdo</h3>
+      <ul class="checklist" data-checklist="prepub">
+        <li><input type="checkbox"><label>Segue a estrutura do pilar?</label></li>
+        <li><input type="checkbox"><label>Entrega o desfecho prometido?</label></li>
+        <li><input type="checkbox"><label>PHD completo e coerente?</label></li>
+      </ul>
+      <h3>Título</h3>
+      <ul class="checklist" data-checklist="prepub">
+        <li><input type="checkbox"><label>Segue um dos padrões A/B/C?</label></li>
+        <li><input type="checkbox"><label>Não é genérico?</label></li>
+        <li><input type="checkbox"><label>Não copia referência?</label></li>
+      </ul>
+      <h3>Thumbnail</h3>
+      <ul class="checklist" data-checklist="prepub">
+        <li><input type="checkbox"><label>Reflete o título?</label></li>
+        <li><input type="checkbox"><label>Não copia identidade visual de referência?</label></li>
+      </ul>
+      <h3>Posicionamento</h3>
+      <ul class="checklist" data-checklist="prepub">
+        <li><input type="checkbox"><label>Está alinhado à promessa do canal?</label></li>
+        <li><input type="checkbox"><label>Pertence a um pilar definido?</label></li>
+      </ul>
+      <h3>Originalidade</h3>
+      <ul class="checklist" data-checklist="prepub">
+        <li><input type="checkbox"><label>Não copia letras, roteiros ou títulos de canais estudados?</label></li>
+        <li><input type="checkbox"><label>Adapta padrão, não conteúdo?</label></li>
+      </ul>
+      <h3>Qualidade</h3>
+      <ul class="checklist" data-checklist="prepub">
+        <li><input type="checkbox"><label>Áudio/narração/canto está claro?</label></li>
+        <li><input type="checkbox"><label>Hipótese do teste está registrada antes da publicação?</label></li>
+      </ul>
+    </section>
+
+    <!-- 14. TESTES -->
+    <section class="section" id="sec-testes">
+      <h2 class="title">Sistema de Testes</h2>
+      <p>Todo vídeo publicado deve registrar: hipótese, objetivo, personagem, tema, pilar, promessa, título, thumbnail, resultado, aprendizado e próxima ação.</p>
+      <div class="box box-gold">
+        <b>Como evitar conclusões precipitadas:</b>
+        <ul>
+          <li><span class="badge badge-decisao">Decisão aprovada</span> Dados de outros canais não são prova de que algo funcionará no Atlas — apenas indício.</li>
+          <li><span class="badge badge-recomendacao">Recomendação</span> Um único vídeo não deve ser tratado como prova definitiva de uma hipótese.</li>
+          <li>O objetivo é descobrir padrões cruzando Personagem × Tema × Pilar × Promessa.</li>
+        </ul>
+      </div>
+
+      <h3>🥇 Teste 1 — Canção</h3>
+      <div class="box">
+        <p><b>Título:</b> "O Cântico de Moisés — A Canção da Vitória Depois do Mar Vermelho" <span class="badge badge-decisao">Decisão aprovada</span></p>
+        <p><b>Objetivo:</b> validar se o formato canção funciona no Atlas.</p>
+        <p><b>Hipótese:</b> <span class="badge badge-hipotese">Hipótese</span> Moisés + Cântico de Moisés + formato canção gera conexão.</p>
+        <p><b>Variáveis:</b> personagem (Moisés), formato (canção), tema (vitória).</p>
+        <p><b>Queremos descobrir:</b> se personagem + história bíblica + canção + vitória geram interesse.</p>
+        <p><b>Não podemos concluir ainda:</b> se Moisés funciona pelo personagem ou pelo formato canção.</p>
+      </div>
+
+      <h3>🥈 Teste 2 — Audiolivro</h3>
+      <div class="box">
+        <p><b>Título:</b> "Débora — A Mulher Que Deus Levantou Para Uma Grande Batalha" <span class="badge badge-decisao">Decisão aprovada</span></p>
+        <p><b>Objetivo:</b> separar efeito do personagem do efeito do padrão "batalha"; comparar audiolivro vs. canção.</p>
+        <p><b>Hipótese:</b> <span class="badge badge-hipotese">Hipótese</span> Débora funciona no Atlas — sustentada apenas por evidência externa.</p>
+        <p><b>Variáveis:</b> personagem (Débora), formato (audiolivro), tema (batalha).</p>
+        <p><b>Queremos descobrir:</b> se Débora funciona pela personagem ou pelo padrão batalha.</p>
+        <p><b>Não podemos concluir ainda:</b> qual pilar é "vencedor".</p>
+      </div>
+
+      <h3 style="margin-top:32px;">Registrar novo teste</h3>
+      <div class="test-form">
+        <input type="text" id="t-video" placeholder="Vídeo">
+        <input type="text" id="t-hipotese" placeholder="Hipótese">
+        <input type="text" id="t-pilar" placeholder="Pilar">
+        <input type="text" id="t-personagem" placeholder="Personagem">
+        <input type="text" id="t-tema" placeholder="Tema">
+        <input type="text" id="t-promessa" placeholder="Promessa">
+        <textarea id="t-resultado" placeholder="Resultado" class="full"></textarea>
+        <textarea id="t-aprendizado" placeholder="Aprendizado" class="full"></textarea>
+        <input type="text" id="t-proxima" placeholder="Próxima ação" class="full">
+        <div class="full"><button class="btn" onclick="addTeste()">Adicionar teste</button></div>
+      </div>
+      <div class="table-wrap">
+      <table id="tabelaTestes">
+        <tr><th>Vídeo</th><th>Hipótese</th><th>Pilar</th><th>Personagem</th><th>Tema</th><th>Promessa</th><th>Resultado</th><th>Aprendizado</th><th>Próxima ação</th><th></th></tr>
+      </table>
+      </div>
+    </section>
+
+    <!-- 15. ANALISE -->
+    <section class="section" id="sec-analise">
+      <h2 class="title">Análise dos Resultados</h2>
+      <p class="lede">Sem dados de vídeos publicados registrados no mapa — nenhuma métrica foi inventada.</p>
+      <div class="table-wrap">
+      <table>
+        <tr><th>Hipótese</th><th>Evidência</th><th>Status</th><th>Próximo teste</th></tr>
+        <tr><td>Moisés funciona bem como Canção</td><td>Nenhum resultado interno ainda</td><td>NÃO TESTADO</td><td>Publicar e medir Teste 1</td></tr>
+        <tr><td>Débora funciona no Atlas</td><td>Apenas evidência externa (outros canais)</td><td>EVIDÊNCIA INSUFICIENTE</td><td>Publicar e medir Teste 2</td></tr>
+        <tr><td>Oração é pilar equivalente</td><td>Sem base comparativa</td><td>EVIDÊNCIA INSUFICIENTE</td><td>A definir</td></tr>
+      </table>
+      </div>
+      <p style="color:var(--text-faint);">Registro de vídeo-a-vídeo disponível na aba "Testes" (Parte 14) — os dados inseridos ali alimentam esta análise ao longo do tempo.</p>
+    </section>
+
+    <!-- 16. BANCO DE IDEIAS -->
+    <section class="section" id="sec-banco">
+      <h2 class="title">Banco de Ideias</h2>
+      <p id="ideiasStatus" style="font-size:.78rem;color:var(--text-faint);margin-top:-10px;"></p>
+      <div class="idea-form">
+        <input type="text" id="i-ideia" placeholder="Ideia">
+        <input type="text" id="i-personagem" placeholder="Personagem">
+        <input type="text" id="i-problema" placeholder="Problema">
+        <input type="text" id="i-tema" placeholder="Tema">
+        <select id="i-pilar">
+          <option value="">Pilar</option>
+          <option>Audiolivro</option>
+          <option>Canção</option>
+          <option>Oração</option>
+        </select>
+        <input type="text" id="i-promessa" placeholder="Promessa">
+        <input type="text" id="i-hipotese" placeholder="Hipótese" class="full">
+        <select id="i-prioridade">
+          <option value="">Prioridade</option>
+          <option>Alta</option>
+          <option>Média</option>
+          <option>Baixa</option>
+        </select>
+        <select id="i-status">
+          <option value="NÃO TESTADO">NÃO TESTADO</option>
+          <option value="EM TESTE">EM TESTE</option>
+          <option value="VALIDAÇÃO PROVISÓRIA">VALIDAÇÃO PROVISÓRIA</option>
+          <option value="REFUTADO">REFUTADO</option>
+          <option value="EVIDÊNCIA INSUFICIENTE">EVIDÊNCIA INSUFICIENTE</option>
+        </select>
+        <div class="full"><button class="btn" onclick="addIdeia()">Adicionar ideia</button></div>
+      </div>
+      <div class="table-wrap">
+      <table id="tabelaIdeias">
+        <tr><th>ID</th><th>Ideia</th><th>Personagem</th><th>Problema</th><th>Tema</th><th>Pilar</th><th>Promessa</th><th>Hipótese</th><th>Prioridade</th><th>Status</th><th></th></tr>
+      </table>
+      </div>
+    </section>
+
+    <!-- 17. MERCADO -->
+    <section class="section" id="sec-mercado">
+      <h2 class="title">Inteligência de Mercado</h2>
+      <p class="lede">Canais de referência citados no mapa: Elyah Adonai, Foco Força e Fé, Giovani Santos. <span class="badge badge-evidencia">Evidência</span></p>
+      <div class="box box-gold">
+        <p><span class="badge badge-decisao">Decisão aprovada</span> Estes canais não devem ser tratados automaticamente como concorrentes — são fontes de observação de padrão.</p>
+      </div>
+      <div class="table-wrap">
+      <table>
+        <tr><th>Campo</th><th>O que observar</th></tr>
+        <tr><td>Temas</td><td>Quais temas recorrem (batalha, deserto, vitória etc.)</td></tr>
+        <tr><td>Personagens</td><td>Quais personagens aparecem com frequência</td></tr>
+        <tr><td>Títulos</td><td>Quais padrões de título (A/B/C) usam</td></tr>
+        <tr><td>Formatos</td><td>Canção, audiolivro, oração — proporção</td></tr>
+        <tr><td>Thumbnails</td><td>Estilo visual, cores, elementos</td></tr>
+        <tr><td>Padrões</td><td>Repetições entre vídeos de sucesso</td></tr>
+        <tr><td>Mudanças</td><td>Alterações de estratégia ao longo do tempo</td></tr>
+        <tr><td>Ideias que geram interesse</td><td>Sinais de engajamento observáveis publicamente</td></tr>
+      </table>
+      </div>
+      <p><b>Objetivo:</b> Aprender → Adaptar princípios → Criar originalmente. <b>Nunca:</b> Copiar. <span class="badge badge-decisao">Decisão aprovada</span></p>
+      <div class="box box-red">
+        <span class="badge badge-inconsistencia">Inconsistência a revisar</span>
+        <p>O mapa cita que o Foco Força e Fé mistura fé com treino físico e orienta que "o Atlas não precisa virar canal de treino" — delimitação de posicionamento negativo, mantida aqui como referência de limite.</p>
+      </div>
+    </section>
+
+    <!-- 18. O QUE NAO FAZER -->
+    <section class="section" id="sec-naofazer">
+      <h2 class="title">O que não fazer</h2>
+      <ul class="quick-list">
+        <li><span class="badge badge-decisao">Decisão aprovada</span> Não publicar conteúdo aleatório sem conexão entre vídeos.</li>
+        <li><span class="badge badge-decisao">Decisão aprovada</span> Não copiar músicas, letras, títulos quase idênticos ou identidade visual dos canais estudados.</li>
+        <li>Não tomar decisões impulsivas de pilar/personagem sem passar pelo Filtro de Ideias.</li>
+        <li>Não tirar conclusões de um único vídeo — padrões exigem múltiplos testes cruzados.</li>
+        <li>Não tratar hipóteses como fatos.</li>
+        <li>Não produzir sem objetivo — todo vídeo precisa de hipótese registrada antes da produção.</li>
+        <li>Não mudar de estratégia constantemente sem aprendizado documentado.</li>
+        <li><span class="badge badge-decisao">Decisão aprovada</span> Não usar títulos genéricos.</li>
+        <li><span class="badge badge-decisao">Decisão aprovada</span> Não entrar em nichos de canais de referência (ex: fé + treino físico).</li>
+      </ul>
+    </section>
+
+    <!-- 19. DECISOES EM ABERTO -->
+    <section class="section" id="sec-aberto">
+      <h2 class="title">Decisões em Aberto</h2>
+      <ol class="quick-list">
+        <li>Qual pilar é o mais forte no Atlas: Canção, Audiolivro ou Oração? <span class="badge badge-adefinir">A definir</span></li>
+        <li>O que atrai mais: o personagem ou o problema? <span class="badge badge-adefinir">A definir</span></li>
+        <li>Débora realmente funciona para o público do Atlas? <span class="badge badge-adefinir">A definir</span></li>
+        <li>Moisés funciona melhor como Cântico, Audiolivro ou Oração/Mensagem? <span class="badge badge-adefinir">A definir</span></li>
+        <li>Oração deve continuar como pilar principal? <span class="badge badge-hipotese">Hipótese</span></li>
+        <li>O público está bem definido (idade, perfil, necessidade emocional)? <span class="badge badge-adefinir">A definir</span></li>
+        <li>O nanonicho representa de fato o Atlas desejado? <span class="badge badge-adefinir">A definir</span></li>
+        <li>A ordem do primeiro teste (Moisés → Débora) <span class="badge badge-inconsistencia">Inconsistência a revisar</span> — o mapa apresenta essa ordem como recomendação no corpo do texto, mas como pergunta em aberto no resumo final.</li>
+      </ol>
+      <div class="box box-gold">
+        <p><b>Método para testar:</b> seguir o SOP de Produção (Parte 11) para os Testes 1 e 2 (Parte 14/15), registrar resultados na Parte 16 (Análise), e cruzar padrões na matriz Personagem × Tema (Parte 5) antes de tirar qualquer conclusão.</p>
+      </div>
+    </section>
+
+    <!-- 20. ROTINA -->
+    <section class="section" id="sec-rotina">
+      <h2 class="title">Rotina Operacional</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3 style="margin-top:0;">Diariamente</h3>
+          <p>Consultar o Banco de Ideias e aplicar o Filtro a novas ideias. <span class="badge badge-recomendacao">Recomendação</span></p>
+        </div>
+        <div class="box">
+          <h3 style="margin-top:0;">Semanalmente</h3>
+          <p>Revisar vídeos publicados na semana e preencher a Análise dos Resultados. <span class="badge badge-recomendacao">Recomendação</span></p>
+        </div>
+        <div class="box">
+          <h3 style="margin-top:0;">A cada vídeo</h3>
+          <p>Registrar hipótese, pilar, personagem, tema, promessa, título, thumbnail, resultado, aprendizado e próxima ação. <span class="badge badge-decisao">Decisão aprovada</span></p>
+        </div>
+        <div class="box">
+          <h3 style="margin-top:0;">A cada ciclo de testes</h3>
+          <p>Revisar a matriz Personagem × Tema × Pilar e atualizar status. <span class="badge badge-recomendacao">Recomendação</span></p>
+        </div>
+      </div>
+      <p style="color:var(--text-faint);">O mapa não define periodicidade numérica específica — qualquer cadência aqui é recomendação, não fato do mapa.</p>
+    </section>
+
+    <!-- 21. DASHBOARD -->
+    <section class="section" id="sec-dashboard">
+      <h2 class="title">Dashboard</h2>
+      <div class="grid-3" id="dashCards" style="margin-bottom:24px;"></div>
+      <h3>Vídeos por Pilar</h3>
+      <div id="dashPilar" class="table-wrap"></div>
+      <h3>Vídeos por Personagem</h3>
+      <div id="dashPersonagem" class="table-wrap"></div>
+      <h3>Vídeos por Tema</h3>
+      <div id="dashTema" class="table-wrap"></div>
+      <h3>Testes em andamento</h3>
+      <div class="table-wrap">
+      <table>
+        <tr><th>Teste</th><th>Personagem</th><th>Pilar</th></tr>
+        <tr><td>Teste 1</td><td>Moisés</td><td>Canção</td></tr>
+        <tr><td>Teste 2</td><td>Débora</td><td>Audiolivro</td></tr>
+      </table>
+      </div>
+    </section>
+
+    <!-- 22. CONSULTA RAPIDA -->
+    <section class="section" id="sec-consulta">
+      <h2 class="title">Antes de Publicar, Pergunte:</h2>
+      <ol class="quick-list">
+        <li>Para quem é?</li>
+        <li>Qual problema?</li>
+        <li>Qual resultado?</li>
+        <li>Qual pilar?</li>
+        <li>Qual personagem?</li>
+        <li>Qual tema?</li>
+        <li>Qual promessa?</li>
+        <li>Qual PHD?</li>
+        <li>Qual hipótese?</li>
+        <li>O título está claro?</li>
+        <li>A thumbnail complementa?</li>
+        <li>O conteúdo é original?</li>
+        <li>O conteúdo está alinhado ao Atlas?</li>
+        <li>O que vamos aprender?</li>
+      </ol>
+
+      <h3 style="margin-top:36px;">Princípios Operacionais</h3>
+      <ol class="quick-list">
+        <li>Toda ideia nasce de um problema humano real, não de um personagem sozinho.</li>
+        <li>Nenhum vídeo vai ao ar sem hipótese registrada.</li>
+        <li>Dados de outros canais são indício, nunca prova para o Atlas.</li>
+        <li>Adaptar padrões, nunca copiar conteúdo.</li>
+        <li>Um vídeo não decide nada — padrões decidem.</li>
+        <li>Hipótese permanece hipótese até haver evidência interna.</li>
+        <li>Coerência entre vídeos importa mais do que volume de publicação.</li>
+        <li>Título genérico é sinal de ideia mal filtrada.</li>
+        <li>Toda dúvida em aberto deve virar teste, não ser resolvida por opinião.</li>
+      </ol>
+
+      <h3 style="margin-top:36px;">Dados operacionais</h3>
+      <button class="btn" onclick="exportarDados()">Exportar dados (JSON)</button>
+      <label class="btn" style="display:inline-block;">
+        Importar dados
+        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importarDados(event)">
+      </label>
+      <button class="btn btn-danger" onclick="resetarChecklists()">Resetar checklists</button>
+
+      <footer class="credit">
+        Atlas Profético — Playbook Operacional v1.0. Documento gerado a partir do Mapa Estratégico aprovado. Nenhum dado de desempenho foi inventado; itens sem evidência interna permanecem marcados [A DEFINIR] ou [HIPÓTESE].
+      </footer>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* ============ DADOS ESTÁTICOS DO MAPA (matriz personagem x tema) ============ */
+const MATRIZ = [
+  {personagem:"Moisés", tema:"Mar Vermelho / vitória", pilar:"Canção", hipotese:"Personagem + história + canção gera conexão pelo formato canção", prioridade:"Alta (1º teste)", status:"EM TESTE"},
+  {personagem:"Débora", tema:"Batalha / levantar-se", pilar:"Audiolivro", hipotese:"Personagem funciona por si só ou pelo padrão \"batalha\"", prioridade:"Alta (2º teste)", status:"EM TESTE"},
+  {personagem:"Davi", tema:"Golias / superação", pilar:"A definir", hipotese:"Personagem + grande conflito atrai audiência", prioridade:"Média", status:"NÃO TESTADO"},
+  {personagem:"Gideão", tema:"A definir", pilar:"A definir", hipotese:"A definir", prioridade:"Média", status:"NÃO TESTADO"},
+  {personagem:"José", tema:"Injustiça / propósito", pilar:"Audiolivro", hipotese:"Personagem + transformação (injustiça → propósito)", prioridade:"A definir", status:"NÃO TESTADO"}
+];
+
+const IDEIAS_INICIAIS = [
+  {id:"001", ideia:"O Cântico de Moisés — A Canção da Vitória Depois do Mar Vermelho", personagem:"Moisés", problema:"Não existe saída", tema:"Vitória/Mar Vermelho", pilar:"Canção", promessa:"Fé quando não há caminho visível", hipotese:"Formato canção + personagem geram conexão", prioridade:"Alta", status:"EM TESTE"},
+  {id:"002", ideia:"Débora — A Mulher Que Deus Levantou Para Uma Grande Batalha", personagem:"Débora", problema:"Enfrentar uma grande batalha", tema:"Batalha/levantar-se", pilar:"Audiolivro", promessa:"Força para enfrentar a batalha", hipotese:"Débora funciona no Atlas (evidência externa)", prioridade:"Alta", status:"EM TESTE"}
+];
+
+/* ============ NAVEGAÇÃO ============ */
+const menuButtons = document.querySelectorAll('nav.menu button');
+const sections = document.querySelectorAll('.section');
+
+function showSection(id){
+  sections.forEach(s=>s.classList.remove('active'));
+  const target = document.getElementById('sec-'+id);
+  if(target) target.classList.add('active');
+  menuButtons.forEach(b=>b.classList.toggle('active', b.dataset.target===id));
+  closeSidebarMobile();
+  window.scrollTo(0,0);
+}
+
+menuButtons.forEach(btn=>{
+  btn.addEventListener('click', ()=> showSection(btn.dataset.target));
+});
+
+/* mobile sidebar */
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+const menuToggle = document.getElementById('menuToggle');
+menuToggle.addEventListener('click', ()=>{
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('show');
+});
+overlay.addEventListener('click', closeSidebarMobile);
+function closeSidebarMobile(){
+  sidebar.classList.remove('open');
+  overlay.classList.remove('show');
+}
+
+/* ============ LEGENDA DE BADGES ============ */
+document.getElementById('legendTop').innerHTML = `
+  <span class="badge badge-decisao">Decisão</span>
+  <span class="badge badge-evidencia">Evidência</span>
+  <span class="badge badge-hipotese">Hipótese</span>
+  <span class="badge badge-recomendacao">Recomendação</span>
+  <span class="badge badge-adefinir">A definir</span>
+  <span class="badge badge-inconsistencia">Inconsistência</span>
+`;
+
+/* ============ CHECKLISTS + PROGRESSO ============ */
+function initChecklists(){
+  document.querySelectorAll('.checklist').forEach(list=>{
+    const key = 'atlas_checklist_' + (list.dataset.checklist || Math.random().toString(36).slice(2));
+    list.dataset.storageKey = key;
+    const saved = JSON.parse(localStorage.getItem(key) || '{}');
+    const items = list.querySelectorAll('li');
+    items.forEach((li, idx)=>{
+      const cb = li.querySelector('input[type=checkbox]');
+      if(saved[idx]){ cb.checked = true; li.classList.add('checked'); }
+      cb.addEventListener('change', ()=>{
+        li.classList.toggle('checked', cb.checked);
+        saveChecklist(list);
+        updateProgress(list.dataset.checklist);
+      });
+    });
+  });
+  ['filtro','promessas','titulos','thumb','preprod','prepub'].forEach(updateProgress);
+}
+
+function saveChecklist(list){
+  const key = list.dataset.storageKey;
+  const state = {};
+  list.querySelectorAll('li').forEach((li, idx)=>{
+    state[idx] = li.querySelector('input[type=checkbox]').checked;
+  });
+  localStorage.setItem(key, JSON.stringify(state));
+}
+
+function updateProgress(name){
+  const lists = document.querySelectorAll(`.checklist[data-checklist="${name}"]`);
+  if(!lists.length) return;
+  let total=0, checked=0;
+  lists.forEach(list=>{
+    const cbs = list.querySelectorAll('input[type=checkbox]');
+    total += cbs.length;
+    cbs.forEach(cb=>{ if(cb.checked) checked++; });
+  });
+  const pct = total ? Math.round((checked/total)*100) : 0;
+  const fill = document.getElementById('prog-'+name);
+  const label = document.getElementById('pct-'+name);
+  if(fill) fill.style.width = pct+'%';
+  if(label) label.textContent = pct+'%';
+}
+
+function resetarChecklists(){
+  if(!confirm('Isso vai desmarcar todas as checklists. Confirmar?')) return;
+  document.querySelectorAll('.checklist').forEach(list=>{
+    list.querySelectorAll('li').forEach(li=>{
+      li.querySelector('input[type=checkbox]').checked = false;
+      li.classList.remove('checked');
+    });
+    saveChecklist(list);
+  });
+  ['filtro','promessas','titulos','thumb','preprod','prepub'].forEach(updateProgress);
+}
+
+/* ============ MATRIZ PERSONAGEM x TEMA (com filtros) ============ */
+function renderMatriz(){
+  const tbody = document.getElementById('tabelaMatriz');
+  const pPersonagem = document.getElementById('filtroPersonagem').value;
+  const pTema = document.getElementById('filtroTema').value;
+  const pPilar = document.getElementById('filtroPilar').value;
+  const pStatus = document.getElementById('filtroStatusMatriz').value;
+  const pPrioridade = document.getElementById('filtroPrioridadeMatriz').value;
+
+  tbody.innerHTML = '<tr><th>Personagem</th><th>Tema</th><th>Pilar</th><th>Hipótese</th><th>Prioridade</th><th>Status</th></tr>';
+
+  MATRIZ.filter(r=>
+    (!pPersonagem || r.personagem===pPersonagem) &&
+    (!pTema || r.tema===pTema) &&
+    (!pPilar || r.pilar===pPilar) &&
+    (!pStatus || r.status===pStatus) &&
+    (!pPrioridade || r.prioridade===pPrioridade)
+  ).forEach(r=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.personagem}</td><td>${r.tema}</td><td>${r.pilar}</td><td>${r.hipotese}</td><td>${r.prioridade}</td><td>${r.status}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function fillMatrizFilters(){
+  const setOpts = (id, values)=>{
+    const sel = document.getElementById(id);
+    [...new Set(values)].forEach(v=>{
+      const opt = document.createElement('option');
+      opt.value = v; opt.textContent = v;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener('change', renderMatriz);
+  };
+  setOpts('filtroPersonagem', MATRIZ.map(r=>r.personagem));
+  setOpts('filtroTema', MATRIZ.map(r=>r.tema));
+  setOpts('filtroPilar', MATRIZ.map(r=>r.pilar));
+  setOpts('filtroStatusMatriz', MATRIZ.map(r=>r.status));
+  setOpts('filtroPrioridadeMatriz', MATRIZ.map(r=>r.prioridade));
+}
+
+/* ============ BANCO DE IDEIAS (Netlify Function + Netlify Blobs) ============
+   Os dados agora ficam guardados no servidor (Netlify Blobs), não mais só
+   no navegador. Isso significa que o banco de ideias é o MESMO para
+   qualquer pessoa/dispositivo que abrir este site publicado no Netlify.
+   Requer que este site esteja publicado no Netlify com a função
+   /netlify/functions/ideias.js ativa (ver README-DEPLOY.md).
+============================================================================ */
+const API_IDEIAS = '/.netlify/functions/ideias';
+let ideiasCache = [];
+let ideiasStatusEl = null;
+
+function setIdeiasStatus(msg, isError){
+  if(!ideiasStatusEl) ideiasStatusEl = document.getElementById('ideiasStatus');
+  if(!ideiasStatusEl) return;
+  ideiasStatusEl.textContent = msg || '';
+  ideiasStatusEl.style.color = isError ? '#e39397' : 'var(--text-faint)';
+}
+
+async function fetchIdeias(){
+  setIdeiasStatus('Carregando do servidor...');
+  try{
+    const res = await fetch(API_IDEIAS);
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    ideiasCache = await res.json();
+
+    // Semeia os dois exemplos do mapa apenas na primeiríssima vez
+    // (marcador fica só no navegador; os dados em si já estão no servidor).
+    if(ideiasCache.length === 0 && !localStorage.getItem('atlas_ideias_seeded')){
+      ideiasCache = [...IDEIAS_INICIAIS];
+      await persistIdeias();
+      localStorage.setItem('atlas_ideias_seeded', '1');
+    }
+    setIdeiasStatus('Sincronizado com o servidor.');
+  }catch(err){
+    console.error('Falha ao carregar ideias do servidor:', err);
+    ideiasCache = [];
+    setIdeiasStatus('Não foi possível conectar ao servidor (função /ideias). Publique o site no Netlify para ativar o banco de ideias compartilhado.', true);
+  }
+  renderIdeias();
+  updateDashboard();
+}
+
+async function persistIdeias(){
+  try{
+    const res = await fetch(API_IDEIAS, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(ideiasCache)
+    });
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    setIdeiasStatus('Salvo no servidor.');
+  }catch(err){
+    console.error('Falha ao salvar ideias no servidor:', err);
+    setIdeiasStatus('Falha ao salvar no servidor — a alteração pode não ter sido guardada.', true);
+  }
+}
+
+function renderIdeias(){
+  const list = ideiasCache;
+  const tbody = document.getElementById('tabelaIdeias');
+  tbody.innerHTML = '<tr><th>ID</th><th>Ideia</th><th>Personagem</th><th>Problema</th><th>Tema</th><th>Pilar</th><th>Promessa</th><th>Hipótese</th><th>Prioridade</th><th>Status</th><th></th></tr>';
+  if(list.length === 0){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td colspan="11" style="color:var(--text-faint);text-align:center;">Sem dados registrados.</td>`;
+    tbody.appendChild(tr);
+    return;
+  }
+  list.forEach((it, idx)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${it.id}</td><td>${it.ideia}</td><td>${it.personagem}</td><td>${it.problema}</td><td>${it.tema}</td><td>${it.pilar}</td><td>${it.promessa}</td><td>${it.hipotese}</td><td>${it.prioridade}</td>
+    <td>
+      <select onchange="alterarStatusIdeia(${idx}, this.value)">
+        ${["NÃO TESTADO","EM TESTE","VALIDAÇÃO PROVISÓRIA","REFUTADO","EVIDÊNCIA INSUFICIENTE"].map(s=>`<option value="${s}" ${s===it.status?'selected':''}>${s}</option>`).join('')}
+      </select>
+    </td>
+    <td class="row-actions"><button class="btn btn-small btn-danger" onclick="excluirIdeia(${idx})">Excluir</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+async function addIdeia(){
+  const ideia = document.getElementById('i-ideia').value.trim();
+  if(!ideia){ alert('Preencha ao menos o campo "Ideia".'); return; }
+  const nextId = String(ideiasCache.length ? Math.max(...ideiasCache.map(i=>parseInt(i.id)||0))+1 : 1).padStart(3,'0');
+  ideiasCache.push({
+    id: nextId,
+    ideia: ideia,
+    personagem: document.getElementById('i-personagem').value.trim(),
+    problema: document.getElementById('i-problema').value.trim(),
+    tema: document.getElementById('i-tema').value.trim(),
+    pilar: document.getElementById('i-pilar').value,
+    promessa: document.getElementById('i-promessa').value.trim(),
+    hipotese: document.getElementById('i-hipotese').value.trim(),
+    prioridade: document.getElementById('i-prioridade').value,
+    status: document.getElementById('i-status').value || 'NÃO TESTADO'
+  });
+  ['i-ideia','i-personagem','i-problema','i-tema','i-promessa','i-hipotese'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('i-pilar').value='';
+  document.getElementById('i-prioridade').value='';
+  renderIdeias();
+  updateDashboard();
+  await persistIdeias();
+}
+async function excluirIdeia(idx){
+  if(!confirm('Excluir esta ideia?')) return;
+  ideiasCache.splice(idx,1);
+  renderIdeias();
+  updateDashboard();
+  await persistIdeias();
+}
+async function alterarStatusIdeia(idx, status){
+  ideiasCache[idx].status = status;
+  updateDashboard();
+  await persistIdeias();
+}
+
+/* ============ REGISTRO DE TESTES (localStorage) ============ */
+function getTestes(){
+  return JSON.parse(localStorage.getItem('atlas_testes') || '[]');
+}
+function saveTestes(list){ localStorage.setItem('atlas_testes', JSON.stringify(list)); }
+
+function renderTestes(){
+  const list = getTestes();
+  const tbody = document.getElementById('tabelaTestes');
+  tbody.innerHTML = '<tr><th>Vídeo</th><th>Hipótese</th><th>Pilar</th><th>Personagem</th><th>Tema</th><th>Promessa</th><th>Resultado</th><th>Aprendizado</th><th>Próxima ação</th><th></th></tr>';
+  if(list.length===0){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td colspan="10" style="color:var(--text-faint);text-align:center;">Sem dados registrados.</td>`;
+    tbody.appendChild(tr);
+    return;
+  }
+  list.forEach((t, idx)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${t.video}</td><td>${t.hipotese}</td><td>${t.pilar}</td><td>${t.personagem}</td><td>${t.tema}</td><td>${t.promessa}</td><td>${t.resultado}</td><td>${t.aprendizado}</td><td>${t.proxima}</td>
+    <td><button class="btn btn-small btn-danger" onclick="excluirTeste(${idx})">Excluir</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function addTeste(){
+  const video = document.getElementById('t-video').value.trim();
+  if(!video){ alert('Preencha ao menos o campo "Vídeo".'); return; }
+  const list = getTestes();
+  list.push({
+    video,
+    hipotese: document.getElementById('t-hipotese').value.trim(),
+    pilar: document.getElementById('t-pilar').value.trim(),
+    personagem: document.getElementById('t-personagem').value.trim(),
+    tema: document.getElementById('t-tema').value.trim(),
+    promessa: document.getElementById('t-promessa').value.trim(),
+    resultado: document.getElementById('t-resultado').value.trim(),
+    aprendizado: document.getElementById('t-aprendizado').value.trim(),
+    proxima: document.getElementById('t-proxima').value.trim()
+  });
+  saveTestes(list);
+  ['t-video','t-hipotese','t-pilar','t-personagem','t-tema','t-promessa','t-resultado','t-aprendizado','t-proxima'].forEach(id=>document.getElementById(id).value='');
+  renderTestes();
+  updateDashboard();
+}
+function excluirTeste(idx){
+  if(!confirm('Excluir este teste?')) return;
+  const list = getTestes();
+  list.splice(idx,1);
+  saveTestes(list);
+  renderTestes();
+  updateDashboard();
+}
+
+/* ============ DASHBOARD ============ */
+function updateDashboard(){
+  const ideias = ideiasCache;
+  const testes = getTestes();
+  const cards = document.getElementById('dashCards');
+  if(cards){
+    const validacoes = ideias.filter(i=>i.status==='VALIDAÇÃO PROVISÓRIA').length;
+    const refutacoes = ideias.filter(i=>i.status==='REFUTADO').length;
+    const emTeste = ideias.filter(i=>i.status==='EM TESTE').length;
+    cards.innerHTML = `
+      <div class="dash-card"><div class="num">${ideias.length}</div><div class="label">Ideias no banco</div></div>
+      <div class="dash-card"><div class="num">${testes.length}</div><div class="label">Testes registrados</div></div>
+      <div class="dash-card"><div class="num">${emTeste}</div><div class="label">Em teste</div></div>
+      <div class="dash-card"><div class="num">${validacoes}</div><div class="label">Validações provisórias</div></div>
+      <div class="dash-card"><div class="num">${refutacoes}</div><div class="label">Refutações</div></div>
+      <div class="dash-card"><div class="num">7</div><div class="label">Pontos em aberto (mapa)</div></div>
+    `;
+  }
+  renderCountTable('dashPilar', ideias, 'pilar');
+  renderCountTable('dashPersonagem', ideias, 'personagem');
+  renderCountTable('dashTema', ideias, 'tema');
+}
+
+function renderCountTable(containerId, list, field){
+  const container = document.getElementById(containerId);
+  if(!container) return;
+  const counts = {};
+  list.forEach(i=>{
+    const val = (i[field] || '').trim();
+    if(!val) return;
+    counts[val] = (counts[val]||0)+1;
+  });
+  const keys = Object.keys(counts);
+  if(keys.length===0){
+    container.innerHTML = `<p style="color:var(--text-faint);">Sem dados registrados.</p>`;
+    return;
+  }
+  let html = '<table><tr><th>'+field.charAt(0).toUpperCase()+field.slice(1)+'</th><th>Quantidade</th></tr>';
+  keys.forEach(k=>{ html += `<tr><td>${k}</td><td>${counts[k]}</td></tr>`; });
+  html += '</table>';
+  container.innerHTML = html;
+}
+
+/* ============ EXPORTAR / IMPORTAR ============ */
+function exportarDados(){
+  const data = {
+    ideias: ideiasCache,
+    testes: getTestes(),
+    checklists: {}
+  };
+  document.querySelectorAll('.checklist').forEach(list=>{
+    const key = list.dataset.storageKey;
+    if(key) data.checklists[key] = JSON.parse(localStorage.getItem(key) || '{}');
+  });
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'atlas-playbook-dados.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function importarDados(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async function(e){
+    try{
+      const data = JSON.parse(e.target.result);
+      if(data.testes) saveTestes(data.testes);
+      if(data.checklists){
+        Object.keys(data.checklists).forEach(key=>{
+          localStorage.setItem(key, JSON.stringify(data.checklists[key]));
+        });
+      }
+      if(data.ideias){
+        ideiasCache = data.ideias;
+        await persistIdeias();
+      }
+      alert('Dados importados com sucesso.');
+      location.reload();
+    }catch(err){
+      alert('Arquivo inválido. Verifique se é um JSON exportado por este Playbook.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+/* ============ BUSCA ============ */
+const searchInput = document.getElementById('searchInput');
+const searchResults = document.getElementById('searchResults');
+
+searchInput.addEventListener('input', ()=>{
+  const term = searchInput.value.trim().toLowerCase();
+  if(term.length < 2){
+    searchResults.classList.remove('show');
+    searchResults.innerHTML = '';
+    return;
+  }
+  const matches = [];
+  sections.forEach(sec=>{
+    const text = sec.innerText;
+    const lower = text.toLowerCase();
+    let idx = lower.indexOf(term);
+    if(idx !== -1){
+      const start = Math.max(0, idx-40);
+      const end = Math.min(text.length, idx+term.length+40);
+      let snippet = text.substring(start,end).replace(/\s+/g,' ').trim();
+      const re = new RegExp('('+term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');
+      snippet = snippet.replace(re, '<mark>$1</mark>');
+      const titleEl = sec.querySelector('h2.title');
+      const title = titleEl ? titleEl.textContent : sec.id;
+      matches.push({id: sec.id.replace('sec-',''), title, snippet});
+    }
+  });
+  if(matches.length === 0){
+    searchResults.innerHTML = '<div style="color:var(--text-faint);">Nenhum resultado encontrado.</div>';
+  } else {
+    searchResults.innerHTML = matches.map(m=>
+      `<div data-goto="${m.id}"><b style="color:var(--gold-soft);">${m.title}</b><br>${m.snippet}...</div>`
+    ).join('');
+  }
+  searchResults.classList.add('show');
+});
+
+searchResults.addEventListener('click', (e)=>{
+  const target = e.target.closest('[data-goto]');
+  if(target){
+    showSection(target.dataset.goto);
+    searchResults.classList.remove('show');
+    searchInput.value = '';
+  }
+});
+
+/* ============ INIT ============ */
+document.addEventListener('DOMContentLoaded', ()=>{
+  initChecklists();
+  fillMatrizFilters();
+  renderMatriz();
+  fetchIdeias(); // banco de ideias agora vem do servidor (Netlify Function)
+  renderTestes();
+  updateDashboard();
+  showSection('norte');
+});
+</script>
+
+</body>
+</html>
