@@ -1,9 +1,13 @@
 {
   "name": "atlas-profetico-playbook",
   "version": "1.0.0",
-  "description": "Playbook Operacional do Atlas Profético — versão HTML interativa com Banco de Ideias compartilhado via Netlify Blobs.",
+  "description": "Playbook Operacional do Atlas Profético — versão HTML interativa com Banco de Ideias compartilhado via Netlify Database.",
   "private": true,
   "dependencies": {
-    "@netlify/blobs": "^8"
+    "@netlify/database": "^2.0.0",
+    "drizzle-orm": "^1.0.0-beta.22"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^1.0.0-beta.22"
   }
 }

@@ -1225,14 +1225,14 @@ function fillMatrizFilters(){
   setOpts('filtroPrioridadeMatriz', MATRIZ.map(r=>r.prioridade));
 }
 
-/* ============ BANCO DE IDEIAS (Netlify Function + Netlify Blobs) ============
-   Os dados agora ficam guardados no servidor (Netlify Blobs), não mais só
+/* ============ BANCO DE IDEIAS (Netlify Function + Netlify Database) =========
+   Os dados agora ficam guardados no servidor (Netlify Database), não mais só
    no navegador. Isso significa que o banco de ideias é o MESMO para
    qualquer pessoa/dispositivo que abrir este site publicado no Netlify.
    Requer que este site esteja publicado no Netlify com a função
-   /netlify/functions/ideias.js ativa (ver README-DEPLOY.md).
+   /ideias ativa (ver README-DEPLOY.md).
 ============================================================================ */
-const API_IDEIAS = '/.netlify/functions/ideias';
+const API_IDEIAS = '/ideias';
 let ideiasCache = [];
 let ideiasStatusEl = null;
 
